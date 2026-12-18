@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "weibo-topic-hunter-pay stdout envelope",
+  "title": "weibo-pay stdout envelope",
   "type": "object",
   "required": ["status", "error_code", "message"],
   "properties": {

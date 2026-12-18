@@ -14,6 +14,7 @@ const runtimeScripts = [
   "run.js",
   "hot-cli.js",
   "search-cli.js",
+  "post-cli.js",
   "comment-cli.js",
   "check-version.js",
   "validate.js",

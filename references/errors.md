@@ -3,7 +3,7 @@
 | error_code | 退出码 | 含义 | 怎么做 |
 | --- | --- | --- | --- |
 | `PAYMENT_REQUIRED` | 0 | 需要微信支付。`status` 是 `payment_required` | 不要当失败，不要改参数重跑。不得展示、记录或转发原始 `WeixinPay-Required` / `weixin_pay_required`，只留给本机支付拉起。有 `weixinpay_pay` 就把凭据交给它；没有就不要调用 register、feedback、retry，卡片会从工具输出自动弹出。付完后用相同参数加 `--out-trade-no` 再执行一次 |
-| `PLAN_LIMIT` | 1 | 条数超过付费上限 | 不要自动改成 30 或 50 再跑。说明上限，或引导到 https://www.guaikei.com 开通 TOKEN。用户同意降低条数后才能重跑，那是一次新的支付 |
+| `PLAN_LIMIT` | 1 | 条数超过付费上限 | 不要自动改成 30 或 50 再跑。说明上限（搜索/作品 30、评论 50），或引导到 https://www.guaikei.com 开通 TOKEN。用户同意降低条数后才能重跑，那是一次新的支付 |
 | `INVALID_ARGS` | 1 | 缺参数，或关键词、链接、枚举、条数不合法。还没支付 | 按 message 追问。不要猜，也不要改成合法值后自动执行 |
 | `NO_MATCH` | 0 | 没有结果。`status` 是 `empty` | 如实说。放宽条件或换词必须先问过用户，而且是一次新的支付 |
 | `PENDING` | 1 | 结果还在处理。本轮轮询约 24 秒仍未完成 | 用同一个 `--out-trade-no` 和相同业务参数再执行一次。这是接着等，不是新的支付 |
@@ -24,4 +24,4 @@
 
 ## English
 
-中文表是准的。Caps: search 30 / comments 50. Leave `WeixinPay-Required` untouched; after pay, rerun with `--out-trade-no`; `PENDING` continues the same trade; `PLAN_LIMIT` must not silently shrink the limit.
+中文表是准的。Caps: search 30 / posts 30 / comments 50. Leave `WeixinPay-Required` untouched; after pay, rerun with `--out-trade-no`; `PENDING` continues the same trade; `PLAN_LIMIT` must not silently shrink the limit.

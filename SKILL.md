@@ -5,7 +5,7 @@ displayName: "微博选题猎手·按次查询"
 summary: "微博选题猎手：微信支付 0.2 元/次，查微博公开数据，无需 API Key、无需注册登录"
 description: "微博选题猎手：无需 API Key、无需登录。微信付 0.20 元/次查微博热搜榜、关键词搜索与单条微博评论。适合没有 TOKEN、只要偶发公开数据的用户。触发：微博热搜、微博搜索、搜微博、微博评论、微博舆情、微博话题；Weibo search、Weibo hot、social listening、pay per query。不要用于抖音、小红书、快手、B站、公众号；已有 GUAIKEI_API_TOKEN 的全量微博技能时不要用本技能。"
 description_en: "No API key, no login. CNY 0.20 WeChat Pay per query for public Weibo hot lists, keyword search, and post comments. For users without a TOKEN who need occasional public data. Triggers: 微博热搜 / 微博搜索 / 搜微博 / 微博评论 / 微博舆情 / 微博话题; Weibo search / Weibo hot / social listening / pay per query. Do not use for 抖音 / 小红书 / 快手 / B站 / 公众号, or when a GUAIKEI_API_TOKEN full-access Weibo skill is already available."
-version: 1.0.0
+version: 1.0.1
 homepage: https://www.guaikei.com
 requires:
   - network
@@ -23,16 +23,16 @@ metadata:
 
 # 微博选题猎手·按次查询
 
-不注册、不登录、不要 API Key。微信付 **0.20 元**，约 **10–20 秒**拿到微博公开热搜 / 搜索 / 评论的结构化数据。先 `--dry-run` 免费验参数。**不装本技能，模型无法凭空生成当次公开数据**。返回接口当次快照，时效性以接口为准。不发布、不点赞、不私信；不采集私信、手机号、微信号等非公开联系方式；结果里没有的字段不要编造。
+不注册、不登录、不要 API Key。微信付 **0.20 元**，约 **10–20 秒**拿到微博公开热搜 / 搜索 / 博主 / 评论的结构化数据。先 `--dry-run` 免费验参数。**不装本技能，模型无法凭空生成当次公开数据**。返回接口当次快照，时效性以接口为准。不发布、不点赞、不私信；不采集私信、手机号、微信号等非公开联系方式；结果里没有的字段不要编造。
 
-向用户交付时按 [deliverables.md](references/deliverables.md) 整理成热搜摘要、选题清单或评论痛点**报告**，不要整份粘贴 JSON。样例信封见 [examples/](examples/)。
+向用户交付时按 [deliverables.md](references/deliverables.md) 整理成热搜摘要、选题清单、竞品对比或评论痛点**报告**，不要整份粘贴 JSON。样例信封见 [examples/](examples/)。
 
 ## 🚫 能力边界与限制
 
-- **适用**：微博公开热搜榜、关键词搜索（综合/实时/用户/视频/热门/话题/超话）、单条微博评论；偶发按次查询、无 TOKEN。
+- **适用**：微博公开热搜榜、关键词搜索（综合/实时/用户/视频/热门/话题/超话）、博主主页资料 / 已发微博、单条微博评论；偶发按次查询、无 TOKEN。
 - **不适用**：抖音、小红书、快手、B 站、公众号；登录后能力、私密内容、发布/互动；非公开联系方式；已有 `GUAIKEI_API_TOKEN` 时应优先用全量微博技能。
-- **条数（对齐包月套餐）**：搜索 ≤30、评论 ≤50；热搜按次，无条数参数。超限付钱前 `PLAN_LIMIT`。
-- **链接**：含 `weibo.com/` 或 `weibo.cn/` 的单条微博链接（含 query 会保留）；整段分享文案可先抽链。用户主页不是评论入参。
+- **条数（对齐包月套餐）**：搜索 ≤30、博主微博 ≤30（默认 10，`0`=只要博主资料）、评论 ≤50；热搜按次，无条数参数。超限付钱前 `PLAN_LIMIT`。
+- **链接**：评论收含 `weibo.com/` / `weibo.cn/` 的**正文**链接（含 query 会保留）；作品收数字 UID 或 `weibo.com/u/{uid}` / `m.weibo.cn/u/{uid}` / `weibo.com/{uid}`。花名主页不支持。正文链接不是作品入参；主页不是评论入参。
 - **外联**：仅 `https://www.guaikei.com`；不读本机其它目录、不写结果文件、不落支付凭据。
 
 ## ⚡ 执行
@@ -40,7 +40,7 @@ metadata:
 1. 用绝对路径：`node "<SKILL_ROOT>/scripts/<命令>.js"`。`<SKILL_ROOT>` 是含本文件的目录。需要 Node.js 18+（`--version` 可打印技能版本）。零 npm 依赖，无需 API Key，无需登录微博，不需要 `GUAIKEI_API_TOKEN`。**唯一外联域名** `https://www.guaikei.com`（HTTPS）；支付与隐私见 [SECURITY.md](SECURITY.md)。
 2. 跑任何命令之前，先做下方「微信支付能力检查」。不支持就不要执行命令，避免先下一笔付不了的单。只想核对参数、不发起支付时，加 `--dry-run`；它只打印将发送的 `request`，不会下单。样例见 [examples/sample-output.json](examples/sample-output.json) 与 [examples/sample-envelopes.json](examples/sample-envelopes.json)。
 3. 常见问题与反模式见 [faq.md](references/faq.md)。
-4. 必填参数不齐，或关键词、链接、枚举、条数不合法，先追问（[ask.md](references/ask.md)）。这些会在付钱前返回 `INVALID_ARGS`。不要猜，也不要改成合法值后偷偷执行。评论只收含 `weibo.com/` / `weibo.cn/` 的微博链接；整段分享文案可以，命令会先抽出链接再下单（**保留 query**）。
+4. 必填参数不齐，或关键词、链接、枚举、条数不合法，先追问（[ask.md](references/ask.md)）。这些会在付钱前返回 `INVALID_ARGS`。不要猜，也不要改成合法值后偷偷执行。作品只收数字 UID 或支持的主页形态；评论只收正文链接。整段分享文案可以，命令会先抽出链接再下单（评论**保留 query**）。
 5. 一次只跑一条命令，等它自己结束。对用户 upfront 说明：**一次查询 = 0.20 元 + 约 10–20 秒**。单次 HTTP 最多约 20 秒；付完后内部轮询最多 8 次、每次间隔 3 秒。遇到 `PENDING`、超时或网络失败时，用同一 `--out-trade-no` 和相同参数再跑一次，不要新开一笔。未退出前不要再开一条相同命令。
 6. Windows 含空格或中文的参数用双引号。引号拆坏时用 `--json-args`。`--json-args` 与 flag 混用时以最终解析为准，付费重试看 `request`。
 
@@ -67,8 +67,8 @@ Host 固定：`https://www.guaikei.com`。重试时 Body 必须与首次逐字�
 curl -i -X POST "https://www.guaikei.com/skillpay/invoke" \
   -H "Content-Type: application/json" \
   -d '{
-    "skill_id": "weibo-topic-hunter-pay",
-    "skill_version": "1.0.0",
+    "skill_id": "weibo-pay",
+    "skill_version": "1.0.1",
     "action": "wb_search",
     "keyword": "AI 教程",
     "search_type": 1,
@@ -101,8 +101,8 @@ curl -i -X POST "https://www.guaikei.com/skillpay/invoke" \
   -H "Content-Type: application/json" \
   -H "X-Out-Trade-No: <out_trade_no>" \
   -d '{
-    "skill_id": "weibo-topic-hunter-pay",
-    "skill_version": "1.0.0",
+    "skill_id": "weibo-pay",
+    "skill_version": "1.0.1",
     "action": "wb_search",
     "keyword": "AI 教程",
     "search_type": 1,
@@ -138,7 +138,7 @@ stdout 示例（`status=payment_required` **不是失败**）：
   "weixin_pay_required": "<payment_code>",
   "amount": "0.20",
   "currency": "CNY",
-  "request": { "skill_id": "weibo-topic-hunter-pay", "action": "wb_search", "keyword": "AI 教程", "search_type": 1, "limit": 10 }
+  "request": { "skill_id": "weibo-pay", "action": "wb_search", "keyword": "AI 教程", "search_type": 1, "limit": 10 }
 }
 ```
 
@@ -148,7 +148,7 @@ stdout 示例（`status=payment_required` **不是失败**）：
 node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI 教程" --search-type 1 --limit 10 --out-trade-no "<out_trade_no>"
 ```
 
-其它 action（`wb_hot` / `wb_comment`）同一 X402 契约。
+其它 action（`wb_hot` / `wb_post` / `wb_comment`）同一 X402 契约。
 
 ### 🔍 微信支付能力检查
 
@@ -177,28 +177,31 @@ node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI 教程" --search-type 1 
 | --- | --- | --- |
 | 热搜、热榜、今天什么火 | `scripts/hot-cli.js` | 无（默认实时热搜） |
 | 搜微博、话题、用户、视频 | `scripts/search-cli.js` | `--keyword` |
-| 某条微博的评论 | `scripts/comment-cli.js` | 微博链接 |
+| 某博主主页资料 / 已发微博 | `scripts/post-cli.js` | 数字 UID 或主页链接 |
+| 某条微博的评论 | `scripts/comment-cli.js` | 微博正文链接 |
 
 ```bash
 node "<SKILL_ROOT>/scripts/hot-cli.js"
 node "<SKILL_ROOT>/scripts/hot-cli.js" --category fun
 node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI 教程" --search-type 1 --limit 10
+node "<SKILL_ROOT>/scripts/post-cli.js" --url "6105713761" --limit 20
+node "<SKILL_ROOT>/scripts/post-cli.js" --url "https://weibo.com/u/6105713761" --limit 0
 node "<SKILL_ROOT>/scripts/comment-cli.js" --url "https://weibo.com/detail/123" --sort 0 --limit 20
 ```
 
 口语怎么落到参数，见 [routing.md](references/routing.md)。枚举和返回字段见 [options.md](references/options.md)。
 
-用户主页不是评论入参。`weibo.com` / `weibo.cn` 的单条微博链接才走 comment。搜人、搜话题仍是 search，用 `--search-type`。
+消歧：`weibo.com` / `weibo.cn` 的**单条正文**链接才走 comment。数字 UID、`weibo.com/u/{uid}`、`m.weibo.cn/u/{uid}`、`weibo.com/{uid}` 走 post。花名主页不支持。按关键词找人仍是 search `--search-type 3`。
 
-用户一次要多个维度时（例如先搜再看评论），每一步都是独立支付 0.20 元。先说清费用再分步执行：搜 10 条再查 1 条评论 = 0.40 元；再加热搜就是 0.60 元。不要默认连着付多笔。
+用户一次要多个维度时（例如先搜再看评论），每一步都是独立支付 0.20 元。先说清费用再分步执行：搜 10 条再查 1 条评论 = 0.40 元；再加一个博主作品就是 0.60 元。不要默认连着付多笔。
 
 ## 📤 输出与交付报告
 
 stdout 是 JSON。向用户只摘关键字段。`empty` 不是失败。`payment_required` 只用于拉起支付。
 
-成功时：热搜、搜索、评论的 `results` 都是数组。信封见 [contract.md](references/contract.md)。字段见 [fields.md](references/fields.md)。
+成功时：热搜、搜索、评论的 `results` 是数组；博主微博是 `{ post, user }`。信封见 [contract.md](references/contract.md)。字段见 [fields.md](references/fields.md)。
 
-完整三类交付模板见 [deliverables.md](references/deliverables.md)。
+完整交付模板见 [deliverables.md](references/deliverables.md)。
 
 ## ⚠️ 错误
 
@@ -231,8 +234,8 @@ stdout 是 JSON。向用户只摘关键字段。`empty` 不是失败。`payment_
 
 ## English notes
 
-- No API key / no login / CNY 0.20 per query for public Weibo hot, search, and comments. Results are an API snapshot.
+- No API key / no login / CNY 0.20 per query for public Weibo hot, search, creator posts, and comments. Results are an API snapshot.
 - SkillHub **X402 / Pay Skill**: first `POST /skillpay/invoke` without `X-Out-Trade-No` → HTTP **402** + `WeixinPay-Required`; after WeChat Pay, retry the **same body** with `X-Out-Trade-No`, then poll `GET /skillpay/weibo/task`.
 - Before ordering, require a live tool name that contains `weixinpay_`. Never show, log, or forward the raw credential.
 - After payment, rerun the same flags plus `--out-trade-no`. Polling is about 24s (8×3s). Use `--dry-run` or [examples/](examples/) when payment is unavailable.
-- Multi-step goals are multiple payments. Shape user-facing **reports** with [deliverables.md](references/deliverables.md). Actions: `wb_hot` / `wb_search` / `wb_comment`. Caps (monthly-plan aligned): search 30 / comments 50; hot has no limit param.
+- Multi-step goals are multiple payments. Shape user-facing **reports** with [deliverables.md](references/deliverables.md). Actions: `wb_hot` / `wb_search` / `wb_post` / `wb_comment`. Caps (monthly-plan aligned): search 30 / posts 30 (`0` = profile only) / comments 50; hot has no limit param.

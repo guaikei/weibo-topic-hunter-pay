@@ -9,7 +9,14 @@ const {
   describeResult,
   publicCode,
 } = require("../scripts/run");
-const { parseWeiboUrl, extractWeiboUrl, WEIBO_MESSAGE } = require("../scripts/url");
+const {
+  parseWeiboUrl,
+  extractWeiboUrl,
+  WEIBO_MESSAGE,
+  parsePostUrl,
+  extractPostUid,
+  POST_URL_MESSAGE,
+} = require("../scripts/url");
 const { normalizeKeyword, keywordError } = require("../scripts/keyword");
 const { paymentFrom402, statusCode, pickTrace } = require("../scripts/pay");
 const config = require("../scripts/config");
@@ -78,6 +85,22 @@ const commentSpec = {
   },
 };
 
+const postSpec = {
+  action: "wb_post",
+  urlKind: "post",
+  limitText: "付费版微博博主作品最多 30 条。",
+  required: ["url"],
+  numbers: ["limit"],
+  defaults: { limit: 10, out_trade_no: "" },
+  rules: {
+    url: { kind: "string", label: "链接", minRunes: 1, maxRunes: 255 },
+    limit: { kind: "int", flag: "--limit", min: 0, max: 30, planLimit: true },
+  },
+  body(values) {
+    return { url: values.url, limit: values.limit };
+  },
+};
+
 function dryRun(script, args) {
   const result = spawnSync(process.execPath, [path.join(root, "scripts", script), ...args], {
     encoding: "utf8",
@@ -119,6 +142,21 @@ describe("url", () => {
     assert.equal(extractWeiboUrl(raw), "https://weibo.com/detail/999");
     assert.match(WEIBO_MESSAGE, /weibo\.com/);
   });
+
+  it("parses post uid and profile urls; rejects detail", () => {
+    assert.equal(extractPostUid("6105713761"), "6105713761");
+    assert.equal(extractPostUid("https://weibo.com/u/6105713761"), "6105713761");
+    assert.equal(extractPostUid("https://weibo.com/6105713761?from=x"), "6105713761");
+    assert.equal(extractPostUid("https://m.weibo.cn/u/6105713761"), "6105713761");
+    assert.equal(extractPostUid("https://weibo.com/detail/123"), "");
+    assert.equal(parsePostUrl("6105713761"), "6105713761");
+    assert.equal(
+      parsePostUrl("看看 https://weibo.com/u/6105713761 主页"),
+      "https://weibo.com/u/6105713761",
+    );
+    assert.equal(parsePostUrl("https://weibo.com/detail/123"), "");
+    assert.match(POST_URL_MESSAGE, /UID/);
+  });
 });
 
 describe("keyword", () => {
@@ -131,7 +169,7 @@ describe("keyword", () => {
 });
 
 describe("buildPayload", () => {
-  it("builds hot / search / comment bodies", () => {
+  it("builds hot / search / post / comment bodies", () => {
     const hot = buildPayload(hotSpec, { category: "fun", out_trade_no: "" });
     assert.equal(hot.payload.action, "wb_hot");
     assert.equal(hot.payload.category, "fun");
@@ -145,6 +183,15 @@ describe("buildPayload", () => {
     assert.equal(search.payload.action, "wb_search");
     assert.equal(search.payload.search_type, 2);
     assert.equal(search.payload.limit, 10);
+
+    const post = buildPayload(postSpec, {
+      url: "6105713761",
+      limit: 0,
+      out_trade_no: "",
+    });
+    assert.equal(post.payload.action, "wb_post");
+    assert.equal(post.payload.url, "6105713761");
+    assert.equal(post.payload.limit, 0);
 
     const comment = buildPayload(commentSpec, {
       url: "看这条 https://weibo.com/detail/1?x=1 哈",
@@ -166,6 +213,13 @@ describe("buildPayload", () => {
     });
     assert.equal(overSearch.error.code, "PLAN_LIMIT");
 
+    const overPost = buildPayload(postSpec, {
+      url: "6105713761",
+      limit: 31,
+      out_trade_no: "",
+    });
+    assert.equal(overPost.error.code, "PLAN_LIMIT");
+
     const overComment = buildPayload(commentSpec, {
       url: "https://weibo.com/detail/1",
       sort: 0,
@@ -173,6 +227,16 @@ describe("buildPayload", () => {
       out_trade_no: "",
     });
     assert.equal(overComment.error.code, "PLAN_LIMIT");
+  });
+
+  it("rejects detail url for post", () => {
+    const bad = buildPayload(postSpec, {
+      url: "https://weibo.com/detail/123",
+      limit: 10,
+      out_trade_no: "",
+    });
+    assert.equal(bad.error.code, "INVALID_ARGS");
+    assert.match(bad.error.message, /UID|主页/);
   });
 
   it("rejects invalid enums", () => {
@@ -194,6 +258,12 @@ describe("describeResult", () => {
     assert.equal(describeResult("wb_hot", [{ title: "a" }]).status, "success");
     assert.equal(describeResult("wb_search", []).status, "empty");
     assert.equal(describeResult("wb_comment", [{ text: "hi" }]).status, "success");
+  });
+
+  it("treats post object with user or list as success", () => {
+    assert.equal(describeResult("wb_post", { user: { name: "a" }, post: [] }).status, "success");
+    assert.equal(describeResult("wb_post", { post: [{ text: "x" }], user: {} }).status, "success");
+    assert.equal(describeResult("wb_post", { post: [], user: {} }).status, "empty");
   });
 });
 
@@ -228,11 +298,19 @@ describe("cli dry-run", () => {
     ]);
     assert.equal(comment.request.action, "wb_comment");
     assert.equal(comment.request.sort, 1);
+
+    const post = dryRun("post-cli.js", ["--url", "6105713761", "--limit", "0", "--dry-run"]);
+    assert.equal(post.request.action, "wb_post");
+    assert.equal(post.request.url, "6105713761");
+    assert.equal(post.request.limit, 0);
+    assert.equal(post.request.skill_version, pkg.version);
   });
 
   it("fails over limit before pay", () => {
     const fail = dryRunFail("search-cli.js", ["--keyword", "AI", "--limit", "31", "--dry-run"]);
     assert.equal(fail.error_code, "PLAN_LIMIT");
+    const postFail = dryRunFail("post-cli.js", ["--url", "6105713761", "--limit", "31", "--dry-run"]);
+    assert.equal(postFail.error_code, "PLAN_LIMIT");
   });
 });
 

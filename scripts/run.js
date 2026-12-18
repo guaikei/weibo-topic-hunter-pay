@@ -1,6 +1,6 @@
 const config = require("./config");
 const { invoke, pollTask } = require("./pay");
-const { parseWeiboUrl, WEIBO_MESSAGE } = require("./url");
+const { parseWeiboUrl, WEIBO_MESSAGE, parsePostUrl, POST_URL_MESSAGE } = require("./url");
 const { normalizeKeyword, keywordError } = require("./keyword");
 
 const VALUE_REQUIRED_KEYS = new Set(["keyword", "url", "out_trade_no", "category"]);
@@ -190,6 +190,13 @@ function describeResult(action, content) {
     }
     return { status: "success", error_code: "OK", message: "ok" };
   }
+  if (action === "wb_post" && content && typeof content === "object" && !Array.isArray(content)) {
+    const posts = Array.isArray(content.post) ? content.post : [];
+    if (posts.length === 0 && !objectHasData(content.user)) {
+      return { status: "empty", error_code: "NO_MATCH", message: "没有匹配结果" };
+    }
+    return { status: "success", error_code: "OK", message: "ok" };
+  }
   return { status: "error", error_code: "API_ERROR", message: "结果格式无法识别" };
 }
 
@@ -239,6 +246,13 @@ function buildPayload(spec, values) {
     const parsedUrl = parseWeiboUrl(payload.url);
     if (!parsedUrl) {
       return { error: { code: "INVALID_ARGS", message: WEIBO_MESSAGE } };
+    }
+    payload.url = parsedUrl;
+  }
+  if (spec.urlKind === "post") {
+    const parsedUrl = parsePostUrl(payload.url);
+    if (!parsedUrl) {
+      return { error: { code: "INVALID_ARGS", message: POST_URL_MESSAGE } };
     }
     payload.url = parsedUrl;
   }

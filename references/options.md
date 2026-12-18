@@ -8,7 +8,7 @@
 
 `--json-args` 可与命令行 flag 混用：**以命令行最终解析结果为准**；付费重试请看 stdout 里的 `request`。`--out-trade-no` / `--url` / `--keyword` / `--category` 必须带值，裸 flag 会在付钱前失败。
 
-付费版条数（对齐包月）：搜索 ≤30，评论 ≤50；热搜无条数参数。非法枚举或越界数量会在付钱前失败，不会改成默认值。
+付费版条数（对齐包月）：搜索 ≤30，博主微博 ≤30（`0`=只要资料），评论 ≤50；热搜无条数参数。非法枚举或越界数量会在付钱前失败，不会改成默认值。
 
 ## 1. 先选命令
 
@@ -16,7 +16,8 @@
 | --- | --- | --- | --- |
 | 看热搜榜 | `scripts/hot-cli.js` | 无（默认实时） | `wb_hot` |
 | 按关键词搜公开微博 | `scripts/search-cli.js` | `keyword` | `wb_search` |
-| 只拉一条微博的评论 | `scripts/comment-cli.js` | 微博 `url` | `wb_comment` |
+| 看一个博主的资料或已发微博 | `scripts/post-cli.js` | 数字 UID 或主页 `url` | `wb_post` |
+| 只拉一条微博的评论 | `scripts/comment-cli.js` | 微博正文 `url` | `wb_comment` |
 
 ## 2. 热搜
 
@@ -52,7 +53,23 @@ node scripts/search-cli.js --keyword "AI 教程" [选项]
 
 `results` 是数组。综合/实时/热门看正文与互动；用户看 `user`；话题看 `topic`；超话看 `chaohua`。
 
-## 4. 微博评论
+## 4. 博主微博
+
+```bash
+node scripts/post-cli.js --url "6105713761" --limit 20
+```
+
+| 参数 | 说明 | 取值 / 默认 |
+| --- | --- | --- |
+| `--url` | 博主 UID 或主页，必填 | 纯数字 UID（≥5 位）、`weibo.com/u/{uid}`、`m.weibo.cn/u/{uid}`、`weibo.com/{uid}`；最长 255 |
+| `--limit` | 微博数量 | `0–30`（`0` = 只要博主资料），默认 `10` |
+| `--out-trade-no` / `--dry-run` / `--help` | 同热搜 | |
+
+花名主页（如 `weibo.com/n/...`）、正文 `detail` / `status` / `uid/mid` 链接 → `INVALID_ARGS`。校验通过后**原样提交**入参（可含 query），不改写成纯 UID。
+
+`results` 是对象 `{ "post": [], "user": {} }`。`limit=0` 时主要看 `user`；`limit>0` 时看 `post[]`。
+
+## 5. 微博评论
 
 ```bash
 node scripts/comment-cli.js --url "https://weibo.com/detail/123" --limit 20
@@ -71,4 +88,4 @@ node scripts/comment-cli.js --url "https://weibo.com/detail/123" --limit 20
 
 ## English
 
-Caps (monthly-plan aligned): search ≤30, comments ≤50; hot has no limit. Search types 1–7 only. Actions: `wb_hot` / `wb_search` / `wb_comment`. Comment URLs keep query.
+Caps (monthly-plan aligned): search ≤30, posts ≤30 (`0` = profile only), comments ≤50; hot has no limit. Search types 1–7 only. Actions: `wb_hot` / `wb_search` / `wb_post` / `wb_comment`. Comment URLs keep query; post accepts UID or profile paths only.

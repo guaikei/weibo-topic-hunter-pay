@@ -51,7 +51,7 @@ stdout 是一份 JSON。向用户只摘关键字段，不要整份粘贴。`empt
 - `status=success`：`results` 有数据。`error_code` 为 `OK`。
 - `status=empty`：没有匹配。`error_code` 为 `NO_MATCH`。数组是 `null` 或空数组。退出码 0。
 - `status=error`：看 `error_code` 和 `message`。
-- `request` 是这次发给支付接口的正文，含 `skill_id`、`skill_version`、`action` 和业务字段。`action` 为 `wb_hot` / `wb_search` / `wb_comment`。
+- `request` 是这次发给支付接口的正文，含 `skill_id`、`skill_version`、`action` 和业务字段。`action` 为 `wb_hot` / `wb_search` / `wb_post` / `wb_comment`。
 - 没有 `cost`。价格固定在待支付信封的 `amount`，为 `0.20`。
 
 ## `results` 的形状
@@ -59,6 +59,7 @@ stdout 是一份 JSON。向用户只摘关键字段，不要整份粘贴。`empt
 | 命令 | 成功时 |
 | --- | --- |
 | 热搜、搜索、评论 | 数组 |
+| 博主微博 | 对象：`{ "post": [], "user": {} }` |
 
 字段以接口原样为准。每个字段是什么意思，见 [fields.md](fields.md)。
 
@@ -66,6 +67,7 @@ stdout 是一份 JSON。向用户只摘关键字段，不要整份粘贴。`empt
 
 - 热搜：排名、标题、热度。
 - 搜索：正文摘要、作者、转发/评论/点赞、链接、时间。
+- 博主：昵称、粉丝、关注、微博数、简介；有列表时再摘若干正文与互动。
 - 评论：摘几条原文和点赞，不要把几十条 JSON 贴进对话。
 - 不要编造手机号、微信号或未出现的数据。
 
@@ -75,4 +77,4 @@ stdout 是一份 JSON。向用户只摘关键字段，不要整份粘贴。`empt
 
 stdout is one JSON object. Quote a few fields to the user. `empty` is a finished query with no match. `payment_required` means pay first, then rerun. `--dry-run` only validates and prints `request`; it does not pay.
 
-`results` for hot / search / comments are arrays. Field glossary: [fields.md](fields.md). Actions: `wb_hot` / `wb_search` / `wb_comment`.
+`results`: hot / search / comments are arrays; posts are `{ post, user }`. Field glossary: [fields.md](fields.md). Actions: `wb_hot` / `wb_search` / `wb_post` / `wb_comment`.

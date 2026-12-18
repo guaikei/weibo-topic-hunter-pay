@@ -6,8 +6,8 @@
   "out_trade_no": "S202611300000000000000001",
   "task_id": "00000000-0000-4000-8000-000000000001",
   "request": {
-    "skill_id": "weibo-topic-hunter-pay",
-    "skill_version": "1.0.0",
+    "skill_id": "weibo-pay",
+    "skill_version": "1.0.1",
     "action": "wb_search",
     "keyword": "AI 教程",
     "search_type": 1,

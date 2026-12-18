@@ -56,9 +56,73 @@ function parseWeiboUrl(raw) {
   return url;
 }
 
+const POST_URL_MESSAGE =
+  "无法识别微博博主主页或 UID。支持纯数字 UID（至少 5 位）、https://weibo.com/u/{uid}、https://m.weibo.cn/u/{uid}、https://weibo.com/{uid}。花名主页和正文链接不支持";
+
+/**
+ * 对齐后端 PostUID / TOKEN 版：纯数字 UID、weibo.com/u/{uid}、m.weibo.cn/u/{uid}、weibo.com/{uid}。
+ * @returns {string} 抽出的数字 uid；无法识别时为空串
+ */
+function extractPostUid(input) {
+  let source = String(input ?? "").trim();
+  if (!source || [...source].length > 255) {
+    return "";
+  }
+  if (/^\d{5,}$/.test(source)) {
+    return source;
+  }
+  if (source.startsWith("//")) {
+    source = "https:" + source;
+  } else if (
+    !source.includes("://") &&
+    (source.includes("weibo.com") || source.includes("weibo.cn"))
+  ) {
+    source = "https://" + source.replace(/^\/+/, "");
+  }
+  let u;
+  try {
+    u = new URL(source);
+  } catch {
+    return "";
+  }
+  const host = String(u.hostname || "").toLowerCase();
+  if (!host.endsWith("weibo.cn") && !host.endsWith("weibo.com")) {
+    return "";
+  }
+  const parts = String(u.pathname || "")
+    .split("/")
+    .filter(Boolean);
+  if (parts.length === 2 && parts[0].toLowerCase() === "u" && /^\d{5,}$/.test(parts[1])) {
+    return parts[1];
+  }
+  if (parts.length === 1 && /^\d{5,}$/.test(parts[0])) {
+    return parts[0];
+  }
+  return "";
+}
+
+/**
+ * 校验通过返回要提交上游的 url（原样或从分享文案抽出的主页链接）；失败返回空串。
+ * 与 TOKEN 版一致：校验通过后提交原始入参（trim），不改写成纯 UID。
+ */
+function parsePostUrl(input) {
+  const raw = String(input ?? "").trim();
+  if (extractPostUid(raw)) {
+    return raw;
+  }
+  const extracted = extractWeiboUrl(raw);
+  if (extracted && extractPostUid(extracted)) {
+    return extracted;
+  }
+  return "";
+}
+
 module.exports = {
   extractWeiboUrl,
   normalizeUrl,
   parseWeiboUrl,
   WEIBO_MESSAGE,
+  extractPostUid,
+  parsePostUrl,
+  POST_URL_MESSAGE,
 };

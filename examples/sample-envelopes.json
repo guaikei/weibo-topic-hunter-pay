@@ -5,8 +5,8 @@
     "error_code": "OK",
     "message": "仅校验参数，未发起支付",
     "request": {
-      "skill_id": "weibo-topic-hunter-pay",
-      "skill_version": "1.0.0",
+      "skill_id": "weibo-pay",
+      "skill_version": "1.0.1",
       "action": "wb_hot",
       "category": "realtimehot"
     }
@@ -21,11 +21,10 @@
     "amount": "0.20",
     "currency": "CNY",
     "request": {
-      "skill_id": "weibo-topic-hunter-pay",
-      "skill_version": "1.0.0",
-      "action": "wb_comment",
-      "url": "https://weibo.com/detail/1234567890",
-      "sort": 0,
+      "skill_id": "weibo-pay",
+      "skill_version": "1.0.1",
+      "action": "wb_post",
+      "url": "6105713761",
       "limit": 20
     }
   },
@@ -36,8 +35,8 @@
     "out_trade_no": "S202611300000000000000003",
     "task_id": "00000000-0000-4000-8000-000000000002",
     "request": {
-      "skill_id": "weibo-topic-hunter-pay",
-      "skill_version": "1.0.0",
+      "skill_id": "weibo-pay",
+      "skill_version": "1.0.1",
       "action": "wb_search",
       "keyword": "不太可能匹配到的词",
       "search_type": 1,

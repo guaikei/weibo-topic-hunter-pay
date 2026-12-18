@@ -32,6 +32,28 @@
 
 用户搜索看 `user`（如 `name`、`followers_count`、`description`）。话题看 `topic`，超话看 `chaohua`。
 
+## 博主微博
+
+`results` 是对象 `{ "post": [], "user": {} }`，不是数组。`limit` 为 0 时 `post` 可能为空，博主数据在 `user`，这时仍是成功。
+
+`user`（资料模式常见字段）：
+
+| 字段 | 含义 |
+| --- | --- |
+| `name` | 昵称 |
+| `followers_count` / `friends_count` / `statuses_count` | 粉丝 / 关注 / 微博数 |
+| `description` / `verified_reason` | 简介 / 认证 |
+| `url` / `location` / `gender` | 主页、属地、性别等 |
+
+`post[]`（列表模式）：
+
+| 字段 | 含义 |
+| --- | --- |
+| `text` / `url` / `created_at` | 正文、链接、时间 |
+| `reposts_count` / `comments_count` / `attitudes_count` | 转发 / 评论 / 点赞（常为字符串） |
+| `pics` / `video` / `retweeted` | 图片、视频、转发原博（有则摘） |
+| `user` | 列表内嵌作者（字段较少；完整资料用 `--limit 0`） |
+
 ## 评论
 
 `results` 是评论数组。

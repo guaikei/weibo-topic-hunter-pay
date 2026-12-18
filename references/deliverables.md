@@ -22,7 +22,19 @@
 
 交付时加 2–3 句：哪类话题互动高、可跟角度。一次搜索最多 30 条。
 
-## 3. 评论痛点摘要
+## 3. 竞品对比表（博主微博）
+
+适用：找对标账号、拆竞品。
+
+**账号层（`limit 0` 或带列表）：**
+
+| 昵称 | 粉丝 | 关注 | 微博数 | 简介 / 认证 |
+| --- | --- | --- | --- | --- |
+| `user.name` | `user.followers_count` | `user.friends_count` | `user.statuses_count` | `description` / `verified_reason` |
+
+**内容层（`limit` > 0）：** 取最近若干条，补「代表正文 / 互动 / 链接」。搜人再查 1 个账号 = 0.40 元；每个额外账号再加 0.20 元。一次最多 30 条。
+
+## 4. 评论痛点摘要
 
 适用：舆情、评论区观点归纳。
 
@@ -37,4 +49,4 @@
 
 ## English notes
 
-Three deliverable shapes: (1) hot-list digest, (2) search shortlist, (3) comment pain-point summary. Quote only returned fields. Multi-step = multiple CNY 0.20 payments; state the total first.
+Four deliverable shapes: (1) hot-list digest, (2) search shortlist, (3) competitor table from posts, (4) comment pain-point summary. Quote only returned fields. Multi-step = multiple CNY 0.20 payments; state the total first.

@@ -1,10 +1,10 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "weibo-topic-hunter-pay search request body",
+  "title": "weibo-pay search request body",
   "type": "object",
   "required": ["skill_id", "skill_version", "action", "keyword", "search_type", "limit"],
   "properties": {
-    "skill_id": { "const": "weibo-topic-hunter-pay" },
+    "skill_id": { "const": "weibo-pay" },
     "skill_version": { "type": "string" },
     "action": { "const": "wb_search" },
     "keyword": { "type": "string", "minLength": 1, "maxLength": 50 },
